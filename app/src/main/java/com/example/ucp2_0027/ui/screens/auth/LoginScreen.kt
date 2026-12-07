@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -64,8 +65,8 @@ import com.example.ucp2_0027.ui.viewmodel.LoginUiState
 @Composable
 fun LoginScreen(
     uiState: LoginUiState,
-    registrationSuccessMessage: String? = null,
-    onConsumeRegistrationMessage: () -> Unit = {},
+    snackbarMessage: String? = null,
+    onConsumeSnackbarMessage: () -> Unit = {},
     onLoginClick: (email: String, password: String) -> Unit,
     onNavigateToRegister: () -> Unit,
     onClearError: () -> Unit
@@ -77,10 +78,10 @@ fun LoginScreen(
     val focusManager = LocalFocusManager.current
     val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(registrationSuccessMessage) {
-        if (!registrationSuccessMessage.isNullOrBlank()) {
-            snackbarHostState.showSnackbar(registrationSuccessMessage)
-            onConsumeRegistrationMessage()
+    LaunchedEffect(snackbarMessage) {
+        if (!snackbarMessage.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(snackbarMessage)
+            onConsumeSnackbarMessage()
         }
     }
 
@@ -203,6 +204,9 @@ fun LoginScreen(
                             keyboardType = KeyboardType.Email,
                             imeAction = ImeAction.Next
                         ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                        ),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -254,6 +258,7 @@ fun LoginScreen(
                             onDone = {
                                 focusManager.clearFocus()
                                 if (!uiState.isLoading) {
+                                    email = email.trim()
                                     onLoginClick(email, password)
                                 }
                             }
@@ -267,6 +272,7 @@ fun LoginScreen(
                     Button(
                         onClick = {
                             focusManager.clearFocus()
+                            email = email.trim()
                             onLoginClick(email, password)
                         },
                         enabled = !uiState.isLoading,

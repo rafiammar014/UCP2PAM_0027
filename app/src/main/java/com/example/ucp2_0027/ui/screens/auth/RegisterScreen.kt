@@ -49,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -201,6 +202,9 @@ fun RegisterScreen(
                             keyboardType = KeyboardType.Text,
                             imeAction = ImeAction.Next
                         ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                        ),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -226,6 +230,9 @@ fun RegisterScreen(
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Email,
                             imeAction = ImeAction.Next
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { focusManager.moveFocus(FocusDirection.Down) }
                         ),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -278,6 +285,8 @@ fun RegisterScreen(
                             onDone = {
                                 focusManager.clearFocus()
                                 if (!uiState.isLoading) {
+                                    username = username.trim()
+                                    email = email.trim()
                                     onRegisterClick(username, email, password)
                                 }
                             }
@@ -291,6 +300,8 @@ fun RegisterScreen(
                     Button(
                         onClick = {
                             focusManager.clearFocus()
+                            username = username.trim()
+                            email = email.trim()
                             onRegisterClick(username, email, password)
                         },
                         enabled = !uiState.isLoading,
