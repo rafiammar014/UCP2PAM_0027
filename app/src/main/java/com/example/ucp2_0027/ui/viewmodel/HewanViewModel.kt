@@ -23,6 +23,7 @@ import java.time.format.ResolverStyle
 
 data class CatalogUiState(
     val isLoading: Boolean = false,
+    val isRefreshing: Boolean = false,
     val errorMessage: String? = null
 )
 
@@ -95,15 +96,25 @@ class HewanViewModel(
     private val _sessionExpired = MutableStateFlow(false)
     val sessionExpired: StateFlow<Boolean> = _sessionExpired.asStateFlow()
 
-    fun loadAllHewan() {
+    fun loadAllHewan(isRefresh: Boolean = false) {
         viewModelScope.launch {
-            _catalogUiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _catalogUiState.update {
+                it.copy(
+                    isLoading = !isRefresh && _hewanList.value.isEmpty(),
+                    isRefreshing = isRefresh || _hewanList.value.isNotEmpty(),
+                    errorMessage = null
+                )
+            }
 
             when (val result = repository.getAllHewan()) {
                 is Resource.Success -> {
                     _hewanList.value = result.data
                     _catalogUiState.update {
-                        it.copy(isLoading = false, errorMessage = null)
+                        it.copy(
+                            isLoading = false,
+                            isRefreshing = false,
+                            errorMessage = null
+                        )
                     }
                 }
                 is Resource.Error -> {
@@ -111,7 +122,11 @@ class HewanViewModel(
                         _sessionExpired.value = true
                     }
                     _catalogUiState.update {
-                        it.copy(isLoading = false, errorMessage = result.message)
+                        it.copy(
+                            isLoading = false,
+                            isRefreshing = false,
+                            errorMessage = result.message
+                        )
                     }
                 }
                 is Resource.Loading -> Unit

@@ -88,11 +88,12 @@ fun AppNavHost(
     }
     var pendingAuthMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingCatalogMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingDetailMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(sessionExpired) {
         if (sessionExpired) {
             hewanViewModel.consumeSessionExpired()
-            pendingAuthMessage = "Sesi Anda telah berakhir. Silakan masuk kembali."
+            pendingAuthMessage = "Sesi berakhir, silakan login kembali"
             authViewModel.logout()
         }
     }
@@ -113,6 +114,8 @@ fun AppNavHost(
                 hewanViewModel.resetFilters()
                 hewanViewModel.clearDetailState()
                 hewanViewModel.resetMutationState()
+                pendingCatalogMessage = null
+                pendingDetailMessage = null
                 if (currentRoute != Screen.Login.route && currentRoute != Screen.Register.route) {
                     navController.navigate(Screen.Login.route) {
                         popUpTo(navController.graph.id) { inclusive = true }
@@ -132,8 +135,8 @@ fun AppNavHost(
         composable(Screen.Login.route) {
             LoginScreen(
                 uiState = loginUiState,
-                registrationSuccessMessage = pendingAuthMessage,
-                onConsumeRegistrationMessage = { pendingAuthMessage = null },
+                snackbarMessage = pendingAuthMessage,
+                onConsumeSnackbarMessage = { pendingAuthMessage = null },
                 onLoginClick = { email, password ->
                     authViewModel.login(email, password)
                 },
@@ -181,7 +184,7 @@ fun AppNavHost(
                 onSearchQueryChange = { hewanViewModel.updateSearchQuery(it) },
                 onStatusFilterChange = { hewanViewModel.updateStatusFilter(it) },
                 onResetFilters = { hewanViewModel.resetFilters() },
-                onRefresh = { hewanViewModel.loadAllHewan() },
+                onRefresh = { hewanViewModel.loadAllHewan(isRefresh = true) },
                 onHewanClick = { hewanId ->
                     hewanViewModel.resetMutationState()
                     navController.navigate(Screen.Detail.createRoute(hewanId))
@@ -209,6 +212,8 @@ fun AppNavHost(
                 hewanId = hewanId,
                 detailState = detailState,
                 mutationState = mutationState,
+                snackbarMessage = pendingDetailMessage,
+                onConsumeSnackbarMessage = { pendingDetailMessage = null },
                 onLoadDetail = { id -> hewanViewModel.loadHewanById(id) },
                 onNavigateBack = {
                     hewanViewModel.resetMutationState()
@@ -242,6 +247,7 @@ fun AppNavHost(
             val hewanId = backStackEntry.arguments
                 ?.getInt(Screen.Form.ARG_HEWAN_ID)
                 ?: Screen.Form.DEFAULT_HEWAN_ID
+            val isEditMode = hewanId != Screen.Form.DEFAULT_HEWAN_ID
             FormScreen(
                 hewanId = hewanId,
                 detailState = detailState,
@@ -254,7 +260,11 @@ fun AppNavHost(
                     hewanViewModel.updateHewan(id, nama, jenis, tanggalLahir, hargaText, status)
                 },
                 onSaveSuccess = { message ->
-                    pendingCatalogMessage = message
+                    if (isEditMode) {
+                        pendingDetailMessage = message
+                    } else {
+                        pendingCatalogMessage = message
+                    }
                     hewanViewModel.resetMutationState()
                     navController.popBackStack()
                 },

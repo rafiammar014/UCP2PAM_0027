@@ -106,7 +106,7 @@ class HewanRepository(
         val isUnauthorized = code == 401 || code == 403
         val serverMessage = parseErrorMessage(response.errorBody())
         val finalMessage = if (isUnauthorized) {
-            "Sesi Anda telah berakhir. Silakan masuk kembali."
+            "Sesi berakhir, silakan login kembali"
         } else {
             serverMessage
         }

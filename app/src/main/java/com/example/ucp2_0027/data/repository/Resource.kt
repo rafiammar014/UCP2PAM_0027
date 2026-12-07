@@ -11,7 +11,11 @@ import java.net.UnknownHostException
 sealed class Resource<out T> {
     data object Loading : Resource<Nothing>()
     data class Success<out T>(val data: T) : Resource<T>()
-    data class Error(val message: String, val code: Int? = null) : Resource<Nothing>()
+    data class Error(
+        val message: String,
+        val code: Int? = null,
+        val isUnauthorized: Boolean = false
+    ) : Resource<Nothing>()
 }
 
 private val errorGson = Gson()
